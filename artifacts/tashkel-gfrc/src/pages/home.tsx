@@ -6,6 +6,7 @@ import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
+import { ChatBox } from "@/components/chat/ChatBox";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <Services />
       <Contact />
       <Footer />
+      <ChatBox />
     </main>
   );
 }
