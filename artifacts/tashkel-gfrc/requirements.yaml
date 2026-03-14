@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For cinematic entrance animations, parallax, and smooth scroll reveals"
+  "react-hook-form": "For the contact form state management"
+  "@hookform/resolvers": "For Zod schema validation integration"
+  "zod": "For validating contact form inputs"
+  "lucide-react": "For UI icons across services and contact sections"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without conflicts"
+
+notes:
+  - All requested brand assets (logo, project images) are already placed in the public directory
+  - This is a frontend-only immersive landing page experience
+  - Form submission will be simulated as there is no backend required

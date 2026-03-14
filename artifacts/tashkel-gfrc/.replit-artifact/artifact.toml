@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Tashkel GFRC"
+version = "1.0.0"
+id = "artifacts/tashkel-gfrc"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 18571
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/tashkel-gfrc run dev"
+
+[services.env]
+PORT = "18571"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/tashkel-gfrc", "run", "build"]
+publicDir = "artifacts/tashkel-gfrc/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
