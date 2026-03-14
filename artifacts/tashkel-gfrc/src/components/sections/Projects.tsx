@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, MapPin, Calendar, Layers } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 const projects = [
   {
@@ -77,6 +78,7 @@ function ProjectCard({ project, onClick }: { project: Project; onClick: () => vo
   const isPortrait = project.layout === "portrait";
   const isHero = project.layout === "hero";
   const isWide = project.layout === "wide";
+  const { t } = useLanguage();
 
   return (
     <motion.div
@@ -148,7 +150,7 @@ function ProjectCard({ project, onClick }: { project: Project; onClick: () => vo
           transition={{ duration: 0.35, delay: 0.05 }}
           className="flex items-center gap-2 text-primary text-xs tracking-widest uppercase font-semibold"
         >
-          <span>View Details</span>
+          <span>{t.projects.view}</span>
           <ArrowRight size={14} />
         </motion.div>
       </div>

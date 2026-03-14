@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion, useInView, animate } from "framer-motion";
+import { useLanguage } from "@/lib/i18n";
 
 interface CounterProps {
   from: number;
@@ -14,7 +15,6 @@ function Counter({ from, to, duration = 2, suffix = "" }: CounterProps) {
 
   useEffect(() => {
     if (!isInView) return;
-    
     const controls = animate(from, to, {
       duration,
       ease: "easeOut",
@@ -22,9 +22,8 @@ function Counter({ from, to, duration = 2, suffix = "" }: CounterProps) {
         if (nodeRef.current) {
           nodeRef.current.textContent = Math.round(value) + suffix;
         }
-      }
+      },
     });
-
     return () => controls.stop();
   }, [isInView, from, to, duration, suffix]);
 
@@ -32,10 +31,12 @@ function Counter({ from, to, duration = 2, suffix = "" }: CounterProps) {
 }
 
 export function Stats() {
+  const { t } = useLanguage();
+
   const stats = [
-    { label: "Projects Completed", value: 20, suffix: "+" },
-    { label: "Years Experience", value: 12, suffix: "+" },
-    { label: "Custom Solutions", value: 100, suffix: "%" }
+    { label: t.stats.projects, value: 20, suffix: "+" },
+    { label: t.stats.years, value: 12, suffix: "+" },
+    { label: t.stats.custom, value: 100, suffix: "%" },
   ];
 
   return (

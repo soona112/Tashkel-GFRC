@@ -2,23 +2,23 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
-
-const links = [
-  { name: "Home", href: "#home" },
-  { name: "Projects", href: "#projects" },
-  { name: "About", href: "#about" },
-  { name: "Services", href: "#services" },
-  { name: "Contact", href: "#contact" },
-];
+import { useLanguage } from "@/lib/i18n";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { lang, setLang, t } = useLanguage();
+
+  const links = [
+    { name: t.nav.home, href: "#home" },
+    { name: t.nav.projects, href: "#projects" },
+    { name: t.nav.about, href: "#about" },
+    { name: t.nav.services, href: "#services" },
+    { name: t.nav.contact, href: "#contact" },
+  ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -46,12 +46,7 @@ export function Navbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8 flex justify-between items-center">
-          {/* Logo */}
-          <a
-            href="#home"
-            onClick={(e) => scrollToSection(e, "#home")}
-            className="flex items-center gap-3 group"
-          >
+          <a href="#home" onClick={(e) => scrollToSection(e, "#home")} className="flex items-center gap-3 group">
             <img
               src={getAssetUrl("logo.png")}
               alt="Tashkel GFRC Logo"
@@ -62,11 +57,10 @@ export function Navbar() {
             </span>
           </a>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6">
             {links.map((link) => (
               <a
-                key={link.name}
+                key={link.href}
                 href={link.href}
                 onClick={(e) => scrollToSection(e, link.href)}
                 className="text-sm font-medium tracking-wider text-muted-foreground hover:text-primary transition-colors duration-300 relative group uppercase"
@@ -75,26 +69,62 @@ export function Navbar() {
                 <span className="absolute -bottom-1.5 left-0 w-0 h-[1px] bg-primary transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
+
+            {/* Language Toggle */}
+            <div className="flex items-center gap-1 border border-border/50 overflow-hidden ml-2">
+              <button
+                onClick={() => setLang("en")}
+                className={`px-3 py-1.5 text-xs font-semibold tracking-wider transition-all duration-300 ${
+                  lang === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                EN
+              </button>
+              <div className="w-px h-4 bg-border/60" />
+              <button
+                onClick={() => setLang("ar")}
+                className={`px-3 py-1.5 text-xs font-semibold tracking-wider transition-all duration-300 ${
+                  lang === "ar" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+                style={{ fontFamily: "Tajawal, sans-serif" }}
+              >
+                ع
+              </button>
+            </div>
+
             <a
               href="#contact"
               onClick={(e) => scrollToSection(e, "#contact")}
-              className="ml-4 px-5 py-2.5 rounded-none border border-primary/50 text-primary text-xs tracking-widest font-semibold hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+              className="ml-2 px-5 py-2.5 border border-primary/50 text-primary text-xs tracking-widest font-semibold hover:bg-primary hover:text-primary-foreground transition-all duration-300"
             >
-              START PROJECT
+              {t.nav.cta.toUpperCase()}
             </a>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden text-foreground p-2 -mr-2"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="md:hidden flex items-center gap-3">
+            {/* Mobile language toggle */}
+            <div className="flex items-center gap-0.5 border border-border/50 overflow-hidden">
+              <button
+                onClick={() => setLang("en")}
+                className={`px-2.5 py-1 text-xs font-semibold transition-all ${lang === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
+                EN
+              </button>
+              <button
+                onClick={() => setLang("ar")}
+                className={`px-2.5 py-1 text-xs font-semibold transition-all ${lang === "ar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                style={{ fontFamily: "Tajawal, sans-serif" }}
+              >
+                ع
+              </button>
+            </div>
+            <button className="text-foreground p-2 -mr-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </motion.nav>
 
-      {/* Mobile Nav Overlay */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -106,7 +136,7 @@ export function Navbar() {
             <div className="flex flex-col gap-6 items-center">
               {links.map((link) => (
                 <a
-                  key={link.name}
+                  key={link.href}
                   href={link.href}
                   onClick={(e) => scrollToSection(e, link.href)}
                   className="font-display text-2xl tracking-widest text-foreground hover:text-primary transition-colors"

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 const PARTICLES = Array.from({ length: 24 }, (_, i) => ({
   id: i,
@@ -24,6 +25,7 @@ export function Hero() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [phase, setPhase] = useState(0); // 0=lines, 1=logo, 2=text
   const heroRef = useRef<HTMLElement>(null);
+  const { t } = useLanguage();
   const { scrollY } = useScroll();
 
   const rawY = useTransform(scrollY, [0, 900], [0, 160]);
@@ -280,7 +282,7 @@ export function Hero() {
                 transition={{ duration: 0.8, delay: 0.3 }}
                 className="font-sans text-xs md:text-sm tracking-[0.4em] uppercase text-primary/80 mb-6"
               >
-                Architectural Innovation in Concrete
+                {t.hero.tagline}
               </motion.p>
 
               <motion.p
@@ -289,8 +291,7 @@ export function Hero() {
                 transition={{ duration: 0.8, delay: 0.5 }}
                 className="font-sans text-base md:text-lg text-muted-foreground max-w-xl mx-auto mb-12 font-light leading-relaxed"
               >
-                Precision-crafted architectural elements from the heart of Damascus.
-                From ornate Islamic panels to sweeping cornices — built to endure.
+                {t.hero.desc1} {t.hero.desc2}
               </motion.p>
 
               <motion.div
@@ -309,7 +310,7 @@ export function Hero() {
                   }}
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-primary/90 to-primary px-10 py-4 text-primary-foreground font-semibold tracking-[0.2em] uppercase text-xs transition-all duration-300"
                 >
-                  Explore Our Work
+                  {t.hero.cta1}
                 </motion.a>
                 <motion.a
                   whileHover={{ scale: 1.04, borderColor: "hsl(44 54% 54%)", color: "hsl(44 54% 54%)" }}
@@ -321,7 +322,7 @@ export function Hero() {
                   }}
                   className="inline-flex items-center gap-2 border border-primary/30 px-10 py-4 text-muted-foreground font-semibold tracking-[0.2em] uppercase text-xs transition-all duration-300"
                 >
-                  Start a Project
+                  {t.hero.cta2}
                 </motion.a>
               </motion.div>
             </motion.div>
@@ -336,7 +337,7 @@ export function Hero() {
         transition={{ delay: 1.2, duration: 1 }}
         className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground z-10"
       >
-        <span className="text-[10px] uppercase tracking-[0.35em] font-sans">Scroll</span>
+        <span className="text-[10px] uppercase tracking-[0.35em] font-sans">{t.hero.scroll}</span>
         <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
