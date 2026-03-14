@@ -6,7 +6,7 @@ import { getAssetUrl } from "@/lib/utils";
 const projects = [
   {
     id: 1,
-    title: "Damascus Residential Facade",
+    title: "Damascus University Mosque",
     category: "Full Facade & Cornices",
     image: "facade-project.jpeg",
     layout: "hero",
