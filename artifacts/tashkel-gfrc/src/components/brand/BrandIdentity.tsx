@@ -6,210 +6,9 @@ import {
   useTransform,
   useSpring,
   useInView,
-  useMotionValue,
-  useAnimationFrame,
 } from "framer-motion";
 import { X, Play, Pause, ChevronRight } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
-
-// ── Animated SVG Vector Logo ──────────────────────────────────────────────────
-// Tashkel GFRC mark: three ascending columns + arc sweep + wordmark
-function TashkelLogoSVG({ variant = "dark" }: { variant?: "dark" | "light" | "gold" }) {
-  const bg = variant === "light" ? "#F5EFE0" : variant === "gold" ? "#C9A84C" : "#13100d";
-  const colFill = variant === "gold" ? "#13100d" : "#C9A84C";
-  const textFill = variant === "light" ? "#13100d" : variant === "gold" ? "#13100d" : "#F5EFE0";
-  const accentFill = variant === "gold" ? "#13100d" : "#C9A84C";
-
-  return (
-    <svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" style={{ display: "block" }}>
-      {/* Background rect */}
-      <rect width="260" height="200" fill={bg} />
-
-      {/* ── Three ascending columns (architectural mark) ── */}
-      {/* Left column (shortest) */}
-      <motion.rect
-        x="70" y="100" width="28" height="54"
-        fill={colFill}
-        initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        style={{ transformOrigin: "70px 154px" }}
-      />
-      {/* Middle column (tallest) */}
-      <motion.rect
-        x="116" y="70" width="28" height="84"
-        fill={colFill}
-        initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
-        transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        style={{ transformOrigin: "116px 154px" }}
-      />
-      {/* Right column (medium) */}
-      <motion.rect
-        x="162" y="85" width="28" height="69"
-        fill={colFill}
-        initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
-        transition={{ duration: 0.7, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-        style={{ transformOrigin: "162px 154px" }}
-      />
-
-      {/* ── Arc sweep below columns ── */}
-      <motion.path
-        d="M 62 158 Q 130 186 198 158"
-        stroke={accentFill}
-        strokeWidth="3.5"
-        fill="none"
-        strokeLinecap="round"
-        initial={{ pathLength: 0, opacity: 0 }}
-        animate={{ pathLength: 1, opacity: 1 }}
-        transition={{ duration: 0.9, delay: 0.4, ease: "easeOut" }}
-      />
-
-      {/* ── Dot accents above each column ── */}
-      {[{ cx: 84, delay: 0.8 }, { cx: 130, delay: 0.85 }, { cx: 176, delay: 0.9 }].map(({ cx, delay }, i) => (
-        <motion.circle
-          key={i}
-          cx={cx} cy="96" r="3.5"
-          fill={accentFill}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.4, delay }}
-        />
-      ))}
-
-      {/* ── Wordmark: TASHKEL ── */}
-      <motion.text
-        x="130" y="178"
-        textAnchor="middle"
-        fontFamily="'Cormorant Garamond', serif"
-        fontSize="14"
-        fontWeight="700"
-        letterSpacing="5"
-        fill={textFill}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.9 }}
-      >
-        TASHKEL
-      </motion.text>
-      {/* ── Sub: GFRC ── */}
-      <motion.text
-        x="130" y="191"
-        textAnchor="middle"
-        fontFamily="'Montserrat', sans-serif"
-        fontSize="7"
-        fontWeight="400"
-        letterSpacing="4"
-        fill={accentFill}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 1.1 }}
-      >
-        GFRC
-      </motion.text>
-    </svg>
-  );
-}
-
-const LOGO_VARIANTS: Array<{ variant: "dark" | "light" | "gold"; label: string; desc: string }> = [
-  { variant: "dark", label: "Primary — Dark", desc: "On dark backgrounds" },
-  { variant: "light", label: "Reversed — Light", desc: "On light/ivory surfaces" },
-  { variant: "gold", label: "Premium — Gold", desc: "For luxury print applications" },
-];
-
-function AnimatedLogoShowcase() {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const rotY = useMotionValue(0);
-
-  // Continuous slow rotation
-  useAnimationFrame((t) => {
-    rotY.set((t / 40) % 360);
-  });
-
-  const face = LOGO_VARIANTS[activeIdx];
-
-  return (
-    <div className="flex flex-col items-center gap-8">
-      {/* 3D spinning logo */}
-      <div style={{ perspective: 900, perspectiveOrigin: "50% 50%" }} className="relative">
-        <motion.div
-          style={{
-            rotateY: rotY,
-            width: 300,
-            height: 230,
-            transformStyle: "preserve-3d",
-          }}
-          className="relative"
-        >
-          {/* Front face */}
-          <div
-            style={{ backfaceVisibility: "hidden", position: "absolute", inset: 0 }}
-          >
-            <TashkelLogoSVG variant={face.variant} />
-          </div>
-          {/* Back face (mirrored — shows different variant) */}
-          <div
-            style={{
-              backfaceVisibility: "hidden",
-              transform: "rotateY(180deg)",
-              position: "absolute",
-              inset: 0,
-            }}
-          >
-            <TashkelLogoSVG variant={LOGO_VARIANTS[(activeIdx + 1) % 3].variant} />
-          </div>
-        </motion.div>
-
-        {/* Reflection beneath */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0, right: 0, bottom: -20, height: 40,
-            background: "linear-gradient(to bottom, rgba(201,168,76,0.08), transparent)",
-            transform: "scaleY(-0.3)",
-            filter: "blur(4px)",
-            transformOrigin: "top",
-          }}
-        />
-      </div>
-
-      {/* Active variant label */}
-      <motion.div
-        key={activeIdx}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="text-center"
-      >
-        <p className="text-[10px] tracking-[0.5em] uppercase text-[#C9A84C] mb-1">{face.label}</p>
-        <p className="text-xs text-[#6B6355]">{face.desc}</p>
-      </motion.div>
-
-      {/* Variant selector dots */}
-      <div className="flex gap-3">
-        {LOGO_VARIANTS.map((v, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveIdx(i)}
-            className="flex items-center gap-2 px-4 py-2 border transition-all duration-300 text-[10px] tracking-widest uppercase"
-            style={{
-              borderColor: i === activeIdx ? "#C9A84C" : "#6B6355",
-              color: i === activeIdx ? "#C9A84C" : "#6B6355",
-              background: i === activeIdx ? "rgba(201,168,76,0.06)" : "transparent",
-            }}
-          >
-            <span
-              className="w-2.5 h-2.5 flex-shrink-0"
-              style={{
-                background: v.variant === "dark" ? "#13100d" : v.variant === "light" ? "#F5EFE0" : "#C9A84C",
-                border: "1px solid #6B6355"
-              }}
-            />
-            {v.variant}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 interface BrandIdentityProps {
   onClose: () => void;
@@ -541,18 +340,40 @@ export function BrandIdentity({ onClose }: BrandIdentityProps) {
               />
             </div>
 
-            {/* Hero logo — animated 3D vector rotation */}
-            <div className="flex flex-col lg:flex-row gap-12 items-start mb-20">
-              {/* Animated SVG logo showcase */}
+            {/* Hero logo with parallax hover */}
+            <div className="flex flex-col lg:flex-row gap-12 items-center mb-20">
               <motion.div
-                className="w-full lg:w-1/2 flex items-center justify-center py-12"
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
-                style={{ background: "rgba(201,168,76,0.03)", border: "1px solid rgba(201,168,76,0.08)" }}
+                className="w-full lg:w-1/2 flex items-center justify-center relative"
+                style={{ minHeight: 320, background: "#F5EFE0" }}
+                onMouseMove={handleMouseMove}
+                whileHover="hover"
               >
-                <AnimatedLogoShowcase />
+                <motion.img
+                  src={getAssetUrl("brand-logo-improved.png")}
+                  alt="Tashkel GFRC Logo"
+                  className="w-64 md:w-80 h-auto object-contain"
+                  style={{ x: mouseX, y: mouseY }}
+                  variants={{ hover: { scale: 1.06 } }}
+                  transition={{ duration: 0.5 }}
+                />
+                {/* Construction lines on hover */}
+                <motion.div
+                  variants={{ hover: { opacity: 1 }, initial: { opacity: 0 } }}
+                  transition={{ duration: 0.5 }}
+                  className="absolute inset-0 pointer-events-none"
+                >
+                  <svg className="w-full h-full" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+                    <motion.line x1="200" y1="0" x2="200" y2="320" stroke="#C9A84C" strokeWidth="0.5" strokeDasharray="4 6" opacity="0.3"
+                      initial={{ pathLength: 0 }} variants={{ hover: { pathLength: 1 } }} transition={{ duration: 0.8 }} />
+                    <motion.line x1="0" y1="160" x2="400" y2="160" stroke="#C9A84C" strokeWidth="0.5" strokeDasharray="4 6" opacity="0.3"
+                      initial={{ pathLength: 0 }} variants={{ hover: { pathLength: 1 } }} transition={{ duration: 0.8, delay: 0.1 }} />
+                    <motion.circle cx="200" cy="160" r="80" fill="none" stroke="#C9A84C" strokeWidth="0.5" strokeDasharray="3 5" opacity="0.25"
+                      initial={{ pathLength: 0 }} variants={{ hover: { pathLength: 1 } }} transition={{ duration: 1, delay: 0.2 }} />
+                    <motion.circle cx="200" cy="160" r="130" fill="none" stroke="#C9A84C" strokeWidth="0.3" strokeDasharray="2 8" opacity="0.15"
+                      initial={{ pathLength: 0 }} variants={{ hover: { pathLength: 1 } }} transition={{ duration: 1.2, delay: 0.3 }} />
+                  </svg>
+                </motion.div>
+                <p className="absolute bottom-4 left-0 right-0 text-center text-[9px] tracking-[0.3em] text-[#6B6355] uppercase">Hover to reveal construction</p>
               </motion.div>
 
               <div className="w-full lg:w-1/2">
