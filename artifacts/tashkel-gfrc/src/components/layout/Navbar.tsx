@@ -4,7 +4,11 @@ import { Menu, X } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 
-export function Navbar() {
+interface NavbarProps {
+  onBrandIdentity?: () => void;
+}
+
+export function Navbar({ onBrandIdentity }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
@@ -69,6 +73,14 @@ export function Navbar() {
                 <span className="absolute -bottom-1.5 left-0 w-0 h-[1px] bg-primary transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
+            {/* Brand Identity */}
+            <button
+              onClick={() => { setMobileMenuOpen(false); onBrandIdentity?.(); }}
+              className="text-sm font-medium tracking-wider text-primary/80 hover:text-primary transition-colors duration-300 relative group uppercase border-b border-primary/30 pb-0.5"
+            >
+              {lang === "ar" ? "هوية العلامة" : "Brand Identity"}
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all duration-300 group-hover:w-full" />
+            </button>
 
             {/* Language Toggle */}
             <div className="flex items-center gap-1 border border-border/50 overflow-hidden ml-2">
@@ -144,6 +156,12 @@ export function Navbar() {
                   {link.name}
                 </a>
               ))}
+              <button
+                onClick={() => { setMobileMenuOpen(false); onBrandIdentity?.(); }}
+                className="font-display text-2xl tracking-widest text-primary hover:text-primary/80 transition-colors"
+              >
+                {lang === "ar" ? "هوية العلامة" : "Brand Identity"}
+              </button>
             </div>
           </motion.div>
         )}
