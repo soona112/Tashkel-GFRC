@@ -8,7 +8,7 @@ import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
-import { ChatBox } from "@/components/chat/ChatBox";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { BrandIdentity } from "@/components/brand/BrandIdentity";
 import { LoadingScreen } from "@/components/layout/LoadingScreen";
 
@@ -45,7 +45,7 @@ export default function Home() {
         <Services />
         <Contact />
         <Footer />
-        <ChatBox />
+        <WhatsAppButton />
       </main>
 
       <AnimatePresence>
