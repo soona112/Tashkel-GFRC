@@ -1,59 +1,30 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { getAssetUrl } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 
-const PARTICLES = Array.from({ length: 24 }, (_, i) => ({
+const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  x: 5 + ((i * 37) % 90),
-  y: 5 + ((i * 61) % 90),
-  size: 1 + (i % 3),
-  duration: 7 + (i % 6),
-  delay: (i * 0.4) % 5,
+  x: 5 + ((i * 41) % 90),
+  y: 5 + ((i * 67) % 90),
+  size: 1 + (i % 2),
+  duration: 8 + (i % 7),
+  delay: (i * 0.5) % 6,
 }));
 
-// Animated Islamic-inspired geometric path segments
-const GEO_PATHS = [
-  "M 640 300 L 740 400 L 640 500 L 540 400 Z",          // center diamond
-  "M 640 240 L 760 340 L 760 460 L 640 560 L 520 460 L 520 340 Z", // hexagon
-  "M 640 180 L 800 300 L 800 500 L 640 620 L 480 500 L 480 300 Z", // outer hex
-  "M 640 120 L 820 260 L 860 500 L 720 640 L 560 640 L 420 500 L 460 260 Z",
-];
+const stagger = (i: number) => ({ delay: 0.1 + i * 0.12, duration: 0.9, ease: [0.16, 1, 0.3, 1] as const });
 
 export function Hero() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [phase, setPhase] = useState(0); // 0=lines, 1=logo, 2=text
   const heroRef = useRef<HTMLElement>(null);
   const { t } = useLanguage();
   const { scrollY } = useScroll();
 
-  const rawY = useTransform(scrollY, [0, 900], [0, 160]);
-  const rawOpacity = useTransform(scrollY, [0, 500], [1, 0]);
-  const bgY = useTransform(scrollY, [0, 900], [0, 80]);
-  const y1 = useSpring(rawY, { stiffness: 70, damping: 20 });
-  const opacity = useSpring(rawOpacity, { stiffness: 70, damping: 20 });
-
-  const springX = useSpring(0, { stiffness: 35, damping: 18 });
-  const springY = useSpring(0, { stiffness: 35, damping: 18 });
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setPhase(1), 1600);
-    const t2 = setTimeout(() => setPhase(2), 2800);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 38;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 38;
-      setMousePosition({ x: nx, y: ny });
-      springX.set(nx * 0.45);
-      springY.set(ny * 0.45);
-    };
-    window.addEventListener("mousemove", handler);
-    return () => window.removeEventListener("mousemove", handler);
-  }, [springX, springY]);
+  // Clean, no-spring scroll transforms
+  const contentY = useTransform(scrollY, [0, 700], [0, -100]);
+  const contentOpacity = useTransform(scrollY, [0, 450], [1, 0]);
+  const bgScale = useTransform(scrollY, [0, 700], [1, 1.08]);
+  const bgY = useTransform(scrollY, [0, 700], [0, 60]);
 
   return (
     <section
@@ -61,102 +32,55 @@ export function Hero() {
       ref={heroRef}
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
     >
-      {/* Real background: facade project photo with dark overlay */}
+      {/* Background: Ken Burns + scroll parallax */}
       <motion.div
         className="absolute inset-0 z-0"
-        style={{ y: bgY }}
+        style={{ scale: bgScale, y: bgY }}
       >
-        <img
+        <motion.img
           src={getAssetUrl("facade-project.jpeg")}
           alt="Tashkel GFRC architectural facade"
-          className="w-full h-full object-cover scale-110"
-          style={{ filter: "brightness(0.35) saturate(0.5)" }}
+          className="w-full h-full object-cover"
+          style={{ filter: "brightness(0.32) saturate(0.55)" }}
+          animate={{ scale: [1.0, 1.08] }}
+          transition={{ duration: 18, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
         />
       </motion.div>
 
-      {/* Warm bronze gradient overlay on top of photo */}
+      {/* Deep gradient overlays */}
       <div
         className="absolute inset-0 z-[1] pointer-events-none"
         style={{
-          background: "linear-gradient(160deg, rgba(13,11,9,0.92) 0%, rgba(30,20,8,0.78) 40%, rgba(13,11,9,0.95) 100%)",
+          background:
+            "linear-gradient(170deg, rgba(10,8,6,0.88) 0%, rgba(20,14,6,0.65) 45%, rgba(10,8,6,0.92) 100%)",
         }}
       />
-
-      {/* Vignette edges */}
+      {/* Vignette */}
       <div
         className="absolute inset-0 z-[2] pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgba(13,11,9,0.75) 100%)",
+          background:
+            "radial-gradient(ellipse 85% 75% at 50% 50%, transparent 30%, rgba(10,8,6,0.8) 100%)",
         }}
       />
 
-      {/* Central bronze glow */}
+      {/* Central ambient bronze glow */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 3, ease: "easeOut", delay: 0.5 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0.6, 1, 0.6] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
         className="absolute z-[3] pointer-events-none"
         style={{
-          top: "30%", left: "50%", transform: "translate(-50%,-50%)",
-          width: 600, height: 600,
-          background: "radial-gradient(circle, hsl(44 54% 44% / 0.14) 0%, transparent 65%)",
+          top: "40%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          width: 700,
+          height: 700,
+          background: "radial-gradient(circle, hsl(44 54% 44% / 0.1) 0%, transparent 65%)",
         }}
       />
 
-      {/* Animated geometric drafting lines */}
-      <div className="absolute inset-0 z-[4] pointer-events-none">
-        <svg className="w-full h-full" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
-          {/* Horizontal rule lines */}
-          {[180, 360, 540].map((y, i) => (
-            <motion.line
-              key={`h${i}`}
-              x1={-100} y1={y} x2={1400} y2={y}
-              stroke="hsl(44 54% 50%)"
-              strokeWidth="0.4"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 0.12 }}
-              transition={{ duration: 2.5, delay: i * 0.3, ease: "easeInOut" }}
-            />
-          ))}
-          {/* Vertical rule lines */}
-          {[320, 640, 960].map((x, i) => (
-            <motion.line
-              key={`v${i}`}
-              x1={x} y1={-50} x2={x} y2={820}
-              stroke="hsl(44 54% 50%)"
-              strokeWidth="0.4"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 0.12 }}
-              transition={{ duration: 2.5, delay: 0.2 + i * 0.3, ease: "easeInOut" }}
-            />
-          ))}
-          {/* Islamic geometric shapes — draw from center out */}
-          {GEO_PATHS.map((d, i) => (
-            <motion.path
-              key={`geo${i}`}
-              d={d}
-              stroke="hsl(44 54% 54%)"
-              strokeWidth={0.5 - i * 0.08}
-              fill="none"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 0.18 - i * 0.04 }}
-              transition={{ duration: 2.8, delay: 0.4 + i * 0.35, ease: "easeInOut" }}
-            />
-          ))}
-          {/* Rotating large arc */}
-          <motion.path
-            d="M 640 50 A 360 360 0 0 1 1000 360 A 360 360 0 0 1 640 670 A 360 360 0 0 1 280 360 A 360 360 0 0 1 640 50 Z"
-            stroke="hsl(44 54% 54%)"
-            strokeWidth="0.35"
-            fill="none"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.09 }}
-            transition={{ duration: 4, delay: 1.2, ease: "easeInOut" }}
-          />
-        </svg>
-      </div>
-
-      {/* Floating bronze dust particles */}
+      {/* Subtle floating particles */}
       <div className="absolute inset-0 z-[4] pointer-events-none">
         {PARTICLES.map((p) => (
           <motion.div
@@ -167,187 +91,163 @@ export function Hero() {
               top: `${p.y}%`,
               width: p.size,
               height: p.size,
-              background: "hsl(44 54% 60%)",
+              background: "hsl(44 54% 65%)",
             }}
-            animate={{ y: [0, -35, 0], opacity: [0, 0.5, 0] }}
+            animate={{ y: [0, -28, 0], opacity: [0, 0.45, 0] }}
             transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: "easeInOut" }}
           />
         ))}
       </div>
 
-      {/* Corner bracket accents */}
-      {[
-        "top-16 left-8 border-l border-t",
-        "top-16 right-8 border-r border-t",
-        "bottom-28 left-8 border-l border-b",
-        "bottom-28 right-8 border-r border-b",
-      ].map((cls, i) => (
-        <motion.div
-          key={i}
-          className={`absolute w-16 h-16 ${cls} border-primary/25 z-[5] pointer-events-none`}
-          initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 2.4 + i * 0.12 }}
-        />
-      ))}
-
-      {/* Slim horizontal gold line across mid */}
-      <motion.div
-        initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: 1, opacity: 1 }}
-        transition={{ duration: 2, delay: 1.5, ease: "easeOut" }}
-        className="absolute z-[5] pointer-events-none"
-        style={{
-          top: "48%", left: 0, right: 0, height: 1,
-          background: "linear-gradient(to right, transparent 0%, hsl(44 54% 50% / 0.3) 30%, hsl(44 54% 50% / 0.3) 70%, transparent 100%)",
-          transformOrigin: "center",
-        }}
-      />
+      {/* Thin vertical gold accent lines */}
+      <div className="absolute inset-0 z-[4] pointer-events-none overflow-hidden">
+        {[0.28, 0.72].map((pos, i) => (
+          <motion.div
+            key={i}
+            className="absolute top-0 bottom-0 w-px"
+            style={{ left: `${pos * 100}%`, background: "linear-gradient(to bottom, transparent 0%, hsl(44 54% 54% / 0.15) 30%, hsl(44 54% 54% / 0.15) 70%, transparent 100%)" }}
+            initial={{ scaleY: 0, opacity: 0 }}
+            animate={{ scaleY: 1, opacity: 1 }}
+            transition={{ duration: 1.6, delay: 0.6 + i * 0.3, ease: "easeOut" }}
+          />
+        ))}
+      </div>
 
       {/* ── MAIN CONTENT ── */}
       <motion.div
-        style={{ y: y1, opacity }}
-        className="relative z-10 flex flex-col items-center justify-center text-center px-6 pt-16"
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="relative z-10 flex flex-col items-center justify-center text-center px-6 pt-20 max-w-6xl mx-auto"
       >
-        {/* Logo with parallax + glow */}
+        {/* Eyebrow */}
         <motion.div
-          style={{ x: springX, y: springY }}
-          className="mb-8 relative"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={stagger(0)}
+          className="flex items-center gap-3 mb-10"
         >
-          <AnimatePresence>
-            {phase >= 1 && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6 }}
-                className="absolute inset-0 -m-10 rounded-full pointer-events-none"
-                style={{ background: "radial-gradient(circle, hsl(44 54% 44% / 0.22) 0%, transparent 70%)" }}
-              />
-            )}
-          </AnimatePresence>
-          <motion.img
-            initial={{ scale: 0.5, opacity: 0, filter: "blur(20px)" }}
-            animate={{ scale: 1, opacity: phase >= 1 ? 1 : 0, filter: "blur(0px)" }}
-            transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-            src={getAssetUrl("logo.png")}
-            alt="Tashkel GFRC"
-            className="w-40 md:w-56 h-auto drop-shadow-2xl relative z-10"
-            style={{ filter: "drop-shadow(0 0 24px hsl(44 54% 44% / 0.5))" }}
-          />
+          <div className="w-8 h-px bg-primary/60" />
+          <span className="text-[10px] tracking-[0.55em] text-primary/70 uppercase font-sans">
+            Architectural GFRC Fabrication · Damascus
+          </span>
+          <div className="w-8 h-px bg-primary/60" />
         </motion.div>
 
-        {/* Divider rule */}
+        {/* Main title — split layout */}
+        <div className="mb-6 w-full">
+          <div className="overflow-hidden">
+            <motion.h1
+              initial={{ y: "105%" }}
+              animate={{ y: 0 }}
+              transition={stagger(1)}
+              className="font-display text-[4.5rem] md:text-[7rem] lg:text-[9rem] font-bold tracking-tight text-white leading-[0.9] uppercase"
+            >
+              Tashkel
+            </motion.h1>
+          </div>
+          <div className="overflow-hidden">
+            <motion.h1
+              initial={{ y: "105%" }}
+              animate={{ y: 0 }}
+              transition={stagger(2)}
+              className="font-display text-[4.5rem] md:text-[7rem] lg:text-[9rem] font-bold tracking-tight italic leading-[0.9] uppercase"
+              style={{
+                color: "hsl(44 54% 54%)",
+                textShadow: "0 0 80px hsl(44 54% 54% / 0.4)",
+              }}
+            >
+              GFRC
+            </motion.h1>
+          </div>
+        </div>
+
+        {/* Gold divider */}
         <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: phase >= 2 ? 1 : 0 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="w-32 h-px mb-8"
-          style={{ background: "linear-gradient(to right, transparent, hsl(44 54% 54%), transparent)" }}
+          initial={{ scaleX: 0, opacity: 0 }}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 1.1, delay: 0.6, ease: "easeOut" }}
+          className="mb-8 h-px w-40"
+          style={{
+            background: "linear-gradient(to right, transparent, hsl(44 54% 54%), transparent)",
+          }}
         />
 
-        {/* Headline */}
-        <AnimatePresence>
-          {phase >= 2 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4 }}
-              className="max-w-5xl"
-            >
-              <div className="overflow-hidden mb-1">
-                <motion.h1
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-display text-6xl md:text-8xl lg:text-[8rem] font-bold tracking-tight text-foreground leading-none"
-                >
-                  Tashkel
-                </motion.h1>
-              </div>
-              <div className="overflow-hidden mb-6">
-                <motion.h1
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
-                  className="font-display text-6xl md:text-8xl lg:text-[8rem] font-bold tracking-tight text-primary italic leading-none"
-                  style={{ textShadow: "0 0 60px hsl(44 54% 54% / 0.35)" }}
-                >
-                  GFRC
-                </motion.h1>
-              </div>
+        {/* Tagline */}
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={stagger(3)}
+          className="font-sans text-[10px] md:text-xs tracking-[0.45em] uppercase text-primary/75 mb-5 font-medium"
+        >
+          {t.hero.tagline}
+        </motion.p>
 
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="font-sans text-xs md:text-sm tracking-[0.4em] uppercase text-primary/80 mb-6"
-              >
-                {t.hero.tagline}
-              </motion.p>
+        {/* Description */}
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={stagger(4)}
+          className="font-sans text-base md:text-lg text-white/45 max-w-lg mx-auto mb-12 font-light leading-relaxed"
+        >
+          {t.hero.desc1} {t.hero.desc2}
+        </motion.p>
 
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.5 }}
-                className="font-sans text-base md:text-lg text-muted-foreground max-w-xl mx-auto mb-12 font-light leading-relaxed"
-              >
-                {t.hero.desc1} {t.hero.desc2}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.65 }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-4"
-              >
-                <motion.a
-                  whileHover={{ scale: 1.04, boxShadow: "0 0 40px hsl(44 54% 44% / 0.4)" }}
-                  whileTap={{ scale: 0.96 }}
-                  href="#projects"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-primary/90 to-primary px-10 py-4 text-primary-foreground font-semibold tracking-[0.2em] uppercase text-xs transition-all duration-300"
-                >
-                  {t.hero.cta1}
-                </motion.a>
-                <motion.a
-                  whileHover={{ scale: 1.04, borderColor: "hsl(44 54% 54%)", color: "hsl(44 54% 54%)" }}
-                  whileTap={{ scale: 0.96 }}
-                  href="#contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="inline-flex items-center gap-2 border border-primary/30 px-10 py-4 text-muted-foreground font-semibold tracking-[0.2em] uppercase text-xs transition-all duration-300"
-                >
-                  {t.hero.cta2}
-                </motion.a>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={stagger(5)}
+          className="flex flex-col sm:flex-row items-center justify-center gap-4"
+        >
+          <motion.a
+            whileHover={{ scale: 1.03, boxShadow: "0 0 50px hsl(44 54% 44% / 0.45)" }}
+            whileTap={{ scale: 0.97 }}
+            href="#projects"
+            onClick={(e) => { e.preventDefault(); document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" }); }}
+            className="group inline-flex items-center gap-3 bg-gradient-to-r from-[#C9A84C] to-[#e8c96a] px-10 py-4 text-[#13100d] font-bold tracking-[0.2em] uppercase text-xs transition-all duration-300"
+          >
+            {t.hero.cta1}
+            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+          </motion.a>
+          <motion.a
+            whileHover={{ scale: 1.03, borderColor: "hsl(44 54% 54%)", color: "hsl(44 54% 54%)" }}
+            whileTap={{ scale: 0.97 }}
+            href="#contact"
+            onClick={(e) => { e.preventDefault(); document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" }); }}
+            className="inline-flex items-center gap-2 border border-white/20 px-10 py-4 text-white/60 font-semibold tracking-[0.2em] uppercase text-xs transition-all duration-300 hover:border-primary/50"
+          >
+            {t.hero.cta2}
+          </motion.a>
+        </motion.div>
       </motion.div>
 
       {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: phase >= 2 ? 1 : 0 }}
-        transition={{ delay: 1.2, duration: 1 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground z-10"
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, duration: 1 }}
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10"
       >
-        <span className="text-[10px] uppercase tracking-[0.35em] font-sans">{t.hero.scroll}</span>
+        <span className="text-[9px] uppercase tracking-[0.5em] font-sans text-white/30">
+          {t.hero.scroll}
+        </span>
         <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          className="w-px h-10 relative overflow-hidden"
+          style={{ background: "rgba(255,255,255,0.1)" }}
         >
-          <ChevronDown size={18} className="text-primary" />
+          <motion.div
+            animate={{ y: ["-100%", "200%"] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute inset-x-0 h-1/2"
+            style={{ background: "linear-gradient(to bottom, transparent, hsl(44 54% 54%), transparent)" }}
+          />
         </motion.div>
       </motion.div>
 
-      {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-48 z-[6] pointer-events-none"
+      {/* Bottom fade to page */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-56 z-[6] pointer-events-none"
         style={{ background: "linear-gradient(to top, hsl(30 18% 4%) 0%, transparent 100%)" }}
       />
     </section>
