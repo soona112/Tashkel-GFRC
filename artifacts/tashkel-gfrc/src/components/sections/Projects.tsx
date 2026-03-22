@@ -214,7 +214,7 @@ export function Projects() {
   return (
     <section id="projects" ref={sectionRef} className="pt-32 pb-0 bg-background relative overflow-hidden">
       {/* Section Header */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 mb-16">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 mb-6">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -249,7 +249,7 @@ export function Projects() {
           initial={{ scaleX: 0 }}
           animate={inView ? { scaleX: 1 } : {}}
           transition={{ duration: 1.3, delay: 0.3, ease: "easeOut" }}
-          className="mt-10 h-px origin-left"
+          className="mt-6 h-px origin-left"
           style={{ background: "linear-gradient(to right, hsl(44 54% 54% / 0.5), hsl(44 54% 54% / 0.1), transparent)" }}
         />
       </div>
