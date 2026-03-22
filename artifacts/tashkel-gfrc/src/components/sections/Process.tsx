@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { getAssetUrl } from "@/lib/utils";
 
 const steps = [
   {
@@ -70,7 +71,11 @@ const steps = [
 export function Process() {
   const sectionRef = useRef<HTMLElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
+  const parallaxRef = useRef<HTMLDivElement>(null);
   const inView = useInView(sectionRef, { once: true, margin: "-80px" });
+
+  const { scrollYProgress } = useScroll({ target: parallaxRef, offset: ["start end", "end start"] });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-15%", "15%"]);
 
   return (
     <section ref={sectionRef} className="py-32 relative overflow-hidden" style={{ background: "#0d0b09" }}>
@@ -160,6 +165,60 @@ export function Process() {
               </motion.div>
             ))}
           </div>
+        </div>
+
+        {/* ── Parallax Image Strip ── */}
+        <div
+          ref={parallaxRef}
+          className="mt-24 relative overflow-hidden"
+          style={{ height: "clamp(280px, 42vh, 520px)" }}
+        >
+          {/* Parallax photo */}
+          <motion.div
+            style={{ y: bgY, top: "-15%", bottom: "-15%", position: "absolute", left: 0, right: 0 }}
+          >
+            <img
+              src={getAssetUrl("mosque-install.jpeg")}
+              alt="Tashkel GFRC on-site installation"
+              className="w-full h-full object-cover"
+              style={{ filter: "brightness(0.45) saturate(0.6)" }}
+            />
+          </motion.div>
+
+          {/* Dark overlays */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(to right, rgba(10,8,6,0.85) 0%, rgba(10,8,6,0.3) 50%, rgba(10,8,6,0.85) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(10,8,6,0.7) 0%, transparent 30%, transparent 70%, rgba(10,8,6,0.7) 100%)",
+            }}
+          />
+
+          {/* Centered quote overlay */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-0 flex flex-col items-center justify-center text-center px-6"
+          >
+            <div className="w-8 h-px bg-primary/60 mb-6" />
+            <p className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white max-w-3xl leading-tight">
+              Built to last{" "}
+              <span className="text-primary italic">generations</span>
+            </p>
+            <p className="mt-4 text-white/40 text-sm font-sans font-light tracking-wide">
+              Every panel we cast carries the weight of Syrian architectural heritage.
+            </p>
+            <div className="w-8 h-px bg-primary/60 mt-6" />
+          </motion.div>
         </div>
 
         {/* Bottom CTA */}
