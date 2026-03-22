@@ -6,6 +6,7 @@ import { Stats } from "@/components/sections/Stats";
 import { Projects } from "@/components/sections/Projects";
 import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
+import { Process } from "@/components/sections/Process";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
@@ -43,6 +44,7 @@ export default function Home() {
         <Projects />
         <About />
         <Services />
+        <Process />
         <Contact />
         <Footer />
         <WhatsAppButton />
