@@ -99,7 +99,7 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: index * 0.08 }}
-      className="relative group overflow-hidden cursor-pointer"
+      className="relative group overflow-hidden cursor-pointer h-full"
       style={{ background: isPng ? "#1a1714" : "#0d0b09" }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
